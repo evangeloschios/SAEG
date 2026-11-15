@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Κουίζ: Προγραμματισμός PLC</title>
+  <style>
+    :root{
+      --bg:#eef7f8;
+      --card:#ffffff;
+      --ink:#1d2b32;
+      --muted:#61717a;
+      --primary:#0f7890;
+      --primary-dark:#0a5f72;
+      --accent:#f28c28;
+      --ok:#1f8a4c;
+      --bad:#c94242;
+      --line:#d7e8ec;
+      --soft:#f6fbfc;
+      --shadow:0 16px 40px rgba(17, 77, 94, .13);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+      background:linear-gradient(135deg,#e9f7f8 0%,#f9fcfd 55%,#fff3e7 100%);
+      color:var(--ink);
+      line-height:1.55;
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 16px 52px}
+    header{
+      background:linear-gradient(135deg,var(--primary),#13a1ba);
+      color:white;
+      border-radius:24px;
+      padding:30px 26px;
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    header:after{
+      content:"PLC";
+      position:absolute;
+      right:26px;
+      bottom:-20px;
+      font-size:120px;
+      font-weight:900;
+      opacity:.10;
+      letter-spacing:4px;
+    }
+    h1{margin:0 0 8px;font-size:clamp(1.45rem,3vw,2.35rem);line-height:1.1}
+    .name{font-size:.78em;font-weight:500;opacity:.9;white-space:nowrap}
+    .subtitle{margin:0;color:#e8fbff;font-size:1.05rem;max-width:780px}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .tag{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:7px 11px;border-radius:999px;font-weight:600;font-size:.9rem}
+    .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 0}
+    button{
+      border:0;
+      background:var(--primary);
+      color:white;
+      padding:12px 17px;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 8px 18px rgba(15,120,144,.2);
+      transition:.16s transform,.16s background,.16s opacity;
+      font-size:.98rem;
+    }
+    button:hover{background:var(--primary-dark);transform:translateY(-1px)}
+    button.secondary{background:#ffffff;color:var(--primary);border:1px solid var(--line);box-shadow:none}
+    button.secondary:hover{background:#f5fbfc}
+    .grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:var(--shadow);
+    }
+    .section-title{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:1.35rem;color:var(--primary-dark)}
+    .section-title .num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e3f5f8;color:var(--primary-dark);font-weight:900}
+    .intro{background:#fffdf9;border-left:5px solid var(--accent)}
+    .intro ul{margin:8px 0 0;padding-left:22px}
+    .question{
+      padding:16px;
+      border:1px solid var(--line);
+      background:var(--soft);
+      border-radius:16px;
+      margin:14px 0;
+    }
+    .q-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:11px}
+    .q-no{min-width:34px;height:34px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--primary);font-weight:900}
+    .q-text{font-weight:760;font-size:1.03rem;padding-top:4px}
+    .answers{display:grid;gap:9px;margin-left:44px}
+    label.option{
+      display:flex;gap:10px;align-items:flex-start;background:white;border:1px solid #dfecef;border-radius:13px;padding:11px 12px;cursor:pointer;
+      transition:.12s border,.12s background,.12s transform;
+    }
+    label.option:hover{border-color:#9bd0da;transform:translateX(2px)}
+    label.option input{margin-top:4px;accent-color:var(--primary)}
+    .feedback{display:none;margin:12px 0 0 44px;padding:10px 12px;border-radius:12px;font-weight:650}
+    .feedback.ok{display:block;background:#e8f7ee;color:#176239;border:1px solid #bfe6cc}
+    .feedback.bad{display:block;background:#fff0f0;color:#9d2e2e;border:1px solid #f0c0c0}
+    .question.correct{border-color:#98dbb4;background:#f3fbf6}
+    .question.wrong{border-color:#efb2b2;background:#fff8f8}
+    .matching-wrap{display:grid;grid-template-columns:minmax(210px,300px) 1fr;gap:16px;margin-top:12px}
+    .pool,.drop-list{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:110px}
+    .pool-title,.match-title{font-weight:850;color:var(--primary-dark);margin-bottom:10px}
+    .pill{
+      display:inline-flex;align-items:center;justify-content:center;
+      margin:6px;padding:9px 11px;background:white;border:1px solid #badde4;border-radius:999px;
+      font-weight:800;cursor:grab;user-select:none;color:#24404a;
+      box-shadow:0 4px 10px rgba(15,120,144,.08);
+    }
+    .pill.selected{outline:3px solid rgba(242,140,40,.32);border-color:var(--accent)}
+    .drop-row{display:grid;grid-template-columns:1fr minmax(170px,260px);gap:10px;align-items:stretch;margin:10px 0}
+    .definition{background:white;border:1px solid #e4eef1;border-radius:13px;padding:11px 12px}
+    .dropzone{background:white;border:2px dashed #a8ced7;border-radius:13px;min-height:48px;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;color:var(--muted);font-weight:700}
+    .dropzone.over{border-color:var(--accent);background:#fff7ed}
+    .dropzone.correct{border-style:solid;border-color:#70c493;background:#effaf3;color:#176239}
+    .dropzone.wrong{border-style:solid;border-color:#e18f8f;background:#fff0f0;color:#8f2c2c}
+    .result-box{display:none;position:sticky;bottom:12px;z-index:3;margin-top:18px;background:#172b33;color:white;border-radius:18px;padding:18px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
+    .result-box.show{display:block}
+    .scoreline{font-size:1.35rem;font-weight:900;margin-bottom:7px}
+    .small{font-size:.94rem;color:var(--muted)}
+    .result-box .small{color:#d9eef3}
+    .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    .legend span{padding:5px 9px;border-radius:999px;background:#eef8fa;color:#31535c;font-size:.87rem;font-weight:700}
+    .note-box{margin-top:12px;padding:12px 14px;border-radius:14px;background:#f6fbfc;border:1px solid #d7e8ec;color:#31535c}
+    @media(max-width:760px){
+      .answers{margin-left:0}
+      .feedback{margin-left:0}
+      .matching-wrap{grid-template-columns:1fr}
+      .drop-row{grid-template-columns:1fr}
+      header{padding:24px 18px}
+      .name{display:block;margin-top:4px}
+    }
+    @media print{
+      body{background:white}
+      header,.card{box-shadow:none}
+      button,.toolbar,.result-box{display:none!important}
+      .question{break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Κουίζ: Προγραμματισμός PLC <span class="name">(Ε. Κοκκώδης)</span></h1>
+      <p class="subtitle">Συστήματα Αυτοματισμών — Κεφάλαιο 3, ενότητες 3.1 έως 3.3</p>
+      <div class="meta">
+        <span class="tag">Πολλαπλής επιλογής</span>
+        <span class="tag">Σωστό / Λάθος</span>
+        <span class="tag">Αντιστοίχιση</span>
+        <span class="tag">Πρακτικά σενάρια</span>
+      </div>
+      <div class="toolbar">
+        <button onclick="gradeQuiz()">Έλεγχος απαντήσεων</button>
+        <button class="secondary" onclick="resetQuiz()">Επαναφορά</button>
+        <button class="secondary" onclick="window.print()">Εκτύπωση</button>
+      </div>
+    </header>
+
+    <section class="card intro">
+      <h2 class="section-title"><span class="num">i</span> Οδηγίες</h2>
+      <p>Απάντησε σε όλες τις ερωτήσεις. Στην αντιστοίχιση μπορείς είτε να σύρεις τις καρτέλες είτε να πατήσεις πρώτα μια καρτέλα και μετά το πλαίσιο όπου θέλεις να μπει.</p>
+      <div class="legend">
+        <span>Σύνολο: 24 μονάδες</span>
+        <span>Πολλαπλής: 8</span>
+        <span>Σ/Λ: 6</span>
+        <span>Αντιστοίχιση: 6</span>
+        <span>Σενάρια: 4</span>
+      </div>
+      <div class="note-box"><strong>Θυμήσου:</strong> Το κεφ. 3 παρουσιάζει τις βασικές γλώσσες προγραμματισμού PLC, τις συσκευές με τις οποίες περνάμε το πρόγραμμα στο PLC και τον τρόπο με τον οποίο το κλασικό σχέδιο αυτοματισμού μπορεί να μετατραπεί σε πρόγραμμα.</div>
+    </section>
+
+    <main class="grid">
+      <section class="card" id="mcSection">
+        <h2 class="section-title"><span class="num">1</span> Πολλαπλής επιλογής</h2>
+        <div id="mcQuestions"></div>
+      </section>
+
+      <section class="card" id="tfSection">
+        <h2 class="section-title"><span class="num">2</span> Σωστό / Λάθος</h2>
+        <div id="tfQuestions"></div>
+      </section>
+
+      <section class="card" id="matchSection">
+        <h2 class="section-title"><span class="num">3</span> Αντιστοίχιση: Γλώσσες και συσκευές προγραμματισμού</h2>
+        <p class="small">Σύρε κάθε καρτέλα στο σωστό πλαίσιο. Σε κινητό, πάτησε την καρτέλα και μετά πάτησε το πλαίσιο προορισμού.</p>
+        <div class="matching-wrap">
+          <div class="pool" id="pool" ondragover="allowDrop(event)" ondrop="dropToPool(event)">
+            <div class="pool-title">Καρτέλες</div>
+          </div>
+          <div class="drop-list">
+            <div class="match-title">Περιγραφές</div>
+            <div id="matchRows"></div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="secondary" onclick="resetMatching()">Επαναφορά αντιστοίχισης</button>
+        </div>
+      </section>
+
+      <section class="card" id="scenarioSection">
+        <h2 class="section-title"><span class="num">4</span> Πρακτικά σενάρια</h2>
+        <div id="scenarioQuestions"></div>
+      </section>
+    </main>
+
+    <div class="result-box" id="resultBox">
+      <div class="scoreline" id="scoreLine"></div>
+      <div class="small" id="scoreDetails"></div>
+    </div>
+  </div>
+
+<script>
+const mcQuestions = [
+  {
+    "q": "Στο σύστημα αυτοματισμού με PLC, ποιο θεωρείται το βασικότερο κομμάτι για να καθοριστεί η λειτουργία του αυτοματισμού;",
+    "options": [
+      "Το σχέδιο καλωδίωσης του πίνακα, επειδή δείχνει τις φυσικές συνδέσεις.",
+      "Το λογισμικό, δηλαδή το πρόγραμμα που υλοποιεί τη λογική του αυτοματισμού.",
+      "Οι μονάδες εισόδων-εξόδων, ανεξάρτητα από το πρόγραμμα που υπάρχει στη μνήμη.",
+      "Η τάση τροφοδοσίας του PLC, επειδή από μόνη της καθορίζει τη σειρά λειτουργίας."
+    ],
+    "correct": 1,
+    "fb": "Στο κεφ. 3 τονίζεται ότι το βασικότερο μέρος είναι το πρόγραμμα, γιατί αυτό καθορίζει τη λειτουργία του αυτοματισμού."
+  },
+  {
+    "q": "Ποιες είναι οι τρεις κύριες κατηγορίες γλωσσών προγραμματισμού PLC που αναφέρονται στο βιβλίο;",
+    "options": [
+      "LADDER, λίστα εντολών και γλώσσα λογικών γραφικών.",
+      "LADDER, γλώσσα μηχανής και γλώσσα υψηλού επιπέδου.",
+      "Γλώσσα επαφών, γλώσσα εντολών και ηλεκτρολογικό σχέδιο ισχύος.",
+      "Λογικά γραφικά, διάγραμμα ροής και πίνακας αληθείας."
+    ],
+    "correct": 0,
+    "fb": "Οι βασικές κατηγορίες είναι LADDER, λίστα εντολών/STL και γλώσσα λογικών γραφικών."
+  },
+  {
+    "q": "Ποιο χαρακτηριστικό ταιριάζει περισσότερο στη γλώσσα LADDER;",
+    "options": [
+      "Περιγράφει κυρίως αριθμητικούς υπολογισμούς και αναλογικές τιμές.",
+      "Γράφεται κυρίως ως σειρά συντομογραφημένων εντολών χωρίς γραφικό διάγραμμα.",
+      "Επιτρέπει τη μεταφορά του ηλεκτρολογικού σχεδίου αυτοματισμού στο PLC με γραφικό τρόπο.",
+      "Απεικονίζει κυρίως λογικές πύλες, χωρίς τη μορφή επαφών και πηνίων."
+    ],
+    "correct": 2,
+    "fb": "Η LADDER βοήθησε ιδιαίτερα τους τεχνικούς του κλασικού αυτοματισμού, επειδή μοιάζει με ηλεκτρολογικό σχέδιο."
+  },
+  {
+    "q": "Η γλώσσα λίστα εντολών, Statement List ή STL, βασίζεται κυρίως σε:",
+    "options": [
+      "Εντολές που αντιστοιχούν σε λογικές πράξεις, όπως AND, OR και NOT.",
+      "Γραφικά σύμβολα επαφών και πηνίων όπως στο ηλεκτρολογικό σχέδιο.",
+      "Λογικές πύλες σε μορφή διαγράμματος, όπως σε κύκλωμα λογικών γραφικών.",
+      "Έτοιμα σχέδια καλωδίωσης που μεταφέρονται χωρίς γραφή εντολών."
+    ],
+    "correct": 0,
+    "fb": "Η λίστα εντολών είναι μορφή προγράμματος με λογικές εντολές και απαιτεί βασική αντίληψη προγραμματισμού."
+  },
+  {
+    "q": "Ποια γλώσσα είναι γραφική αλλά χρησιμοποιεί το αντίστοιχο λογικό κύκλωμα αντί για το ηλεκτρολογικό σχέδιο;",
+    "options": [
+      "Η LADDER.",
+      "Η λίστα εντολών / STL.",
+      "Η γλώσσα λογικών γραφικών.",
+      "Ο προγραμματισμός με φορητό προγραμματιστή."
+    ],
+    "correct": 2,
+    "fb": "Η γλώσσα λογικών γραφικών είναι γραφική, αλλά στηρίζεται σε λογικό διάγραμμα."
+  },
+  {
+    "q": "Αφού συντάξουμε το πρόγραμμα ενός αυτοματισμού, τι χρειάζεται συνήθως να γίνει για να λειτουργήσει στο PLC;",
+    "options": [
+      "Να ελεγχθεί μόνο πάνω στο χαρτί, χωρίς να μεταφερθεί στη μνήμη του PLC.",
+      "Να αντιστοιχιστούν οι είσοδοι και οι έξοδοι, αλλά να μη γίνει εισαγωγή προγράμματος.",
+      "Να εισαχθεί το πρόγραμμα στο PLC μέσω συσκευής προγραμματισμού ή υπολογιστή.",
+      "Να συνδεθούν όλες οι έξοδοι απευθείας με τις εισόδους, ώστε να παρακαμφθεί το πρόγραμμα."
+    ],
+    "correct": 2,
+    "fb": "Η ενότητα 3.2 εξηγεί ότι το πρόγραμμα πρέπει να περαστεί στο PLC με προγραμματιστή ή PC με κατάλληλο λογισμικό."
+  },
+  {
+    "q": "Ποιος τρόπος προγραμματισμού παρουσιάζεται ως ο πιο εύκολος σήμερα;",
+    "options": [
+      "Με προγραμματιστή χειρός, επειδή είναι φορητός και πρακτικός για βασικές εργασίες.",
+      "Με φωτεινή πένα, επειδή σχεδιάζουμε γραφικά πάνω σε ειδική οθόνη.",
+      "Με προσωπικό υπολογιστή και ειδικό λογισμικό της εταιρείας.",
+      "Με απευθείας αλλαγή καλωδίων στον πίνακα, χωρίς χρήση λογισμικού."
+    ],
+    "correct": 2,
+    "fb": "Ο υπολογιστής μετατρέπεται σε προγραμματιστή με ειδικό λογισμικό και διευκολύνει ιδιαίτερα τις γραφικές γλώσσες."
+  },
+  {
+    "q": "Σύμφωνα με το κεφ. 3.3, πώς ξεκίνησε αρχικά η ανάπτυξη προγραμμάτων για PLC;",
+    "options": [
+      "Με πλήρη εγκατάλειψη του ηλεκτρολογικού σχεδίου και χρήση μόνο αφηρημένων αλγορίθμων.",
+      "Με βάση το υπάρχον σχέδιο του κλασικού αυτοματισμού, μετατρέποντάς το ουσιαστικά σε πρόγραμμα.",
+      "Με αποκλειστική χρήση γλώσσας μηχανής, όπως στους πρώτους ηλεκτρονικούς υπολογιστές.",
+      "Με αυτόματη παραγωγή προγράμματος από το PLC, χωρίς επέμβαση του τεχνικού."
+    ],
+    "correct": 1,
+    "fb": "Αρχικά οι γλώσσες προσαρμόστηκαν στο μοντέλο του κλασικού σχεδίου, ώστε η μετάβαση στα PLC να είναι πιο ομαλή."
+  }
+];
+const tfQuestions = [
+  {
+    "q": "Οι γλώσσες προγραμματισμού των PLC είναι απόλυτα ίδιες σε όλες τις εταιρείες.",
+    "correct": false,
+    "fb": "Λάθος. Δεν υπήρξε πλήρης τυποποίηση, αν και οι γλώσσες μοιάζουν αρκετά μεταξύ τους."
+  },
+  {
+    "q": "Η γλώσσα LADDER βοήθησε τους τεχνικούς που γνώριζαν κλασικό αυτοματισμό να περάσουν πιο εύκολα στα PLC.",
+    "correct": true,
+    "fb": "Σωστό. Η μορφή της θυμίζει ηλεκτρολογικό σχέδιο αυτοματισμού."
+  },
+  {
+    "q": "Η λίστα εντολών απαιτεί από τον ηλεκτρολόγο έστω στοιχειώδεις γνώσεις προγραμματισμού.",
+    "correct": true,
+    "fb": "Σωστό. Η STL μοιάζει περισσότερο με κείμενο εντολών και λογικές πράξεις."
+  },
+  {
+    "q": "Ο προγραμματιστής χειρός παραμένει υποχρεωτικά μόνιμα συνδεδεμένος στο PLC μετά τη μεταφορά του προγράμματος.",
+    "correct": false,
+    "fb": "Λάθος. Αφού μεταφερθεί το πρόγραμμα στη μνήμη του PLC, ο προγραμματιστής μπορεί να αποσυνδεθεί."
+  },
+  {
+    "q": "Με PC και ειδικό λογισμικό μπορούμε να αποθηκεύουμε, να αρχειοθετούμε και να τυπώνουμε προγράμματα.",
+    "correct": true,
+    "fb": "Σωστό. Αυτά αναφέρονται ως βασικά πλεονεκτήματα του προγραμματισμού μέσω υπολογιστή."
+  },
+  {
+    "q": "Η φωτεινή πένα είναι παράδειγμα ειδικής συσκευής προγραμματισμού, κυρίως για γραφικές γλώσσες.",
+    "correct": true,
+    "fb": "Σωστό. Το βιβλίο την αναφέρει ως ειδική συσκευή με οθόνη και ειδική πένα."
+  }
+];
+const matchItems = [
+  {
+    "term": "LADDER",
+    "def": "Γραφική γλώσσα που μοιάζει με ηλεκτρολογικό σχέδιο αυτοματισμού."
+  },
+  {
+    "term": "Λίστα εντολών / STL",
+    "def": "Γλώσσα που γράφεται ως σειρά λογικών εντολών, όπως AND, OR και NOT."
+  },
+  {
+    "term": "Γλώσσα λογικών γραφικών",
+    "def": "Γραφική γλώσσα που χρησιμοποιεί λογικό κύκλωμα ή λογικό διάγραμμα."
+  },
+  {
+    "term": "Προγραμματιστής χειρός",
+    "def": "Φορητή συσκευή με οθόνη και πλήκτρα για εισαγωγή, έλεγχο ή ανίχνευση βλαβών."
+  },
+  {
+    "term": "PC με ειδικό λογισμικό",
+    "def": "Μετατρέπει τον υπολογιστή σε προγραμματιστή και βοηθά στην αποθήκευση, εκτύπωση και γραφική ανάπτυξη προγραμμάτων."
+  },
+  {
+    "term": "Φωτεινή πένα",
+    "def": "Ειδική συσκευή με οθόνη, όπου σχεδιάζουμε με ειδική πένα, κυρίως σε γραφικές γλώσσες."
+  }
+];
+const termOrder = [
+  "PC με ειδικό λογισμικό",
+  "LADDER",
+  "Φωτεινή πένα",
+  "Λίστα εντολών / STL",
+  "Προγραμματιστής χειρός",
+  "Γλώσσα λογικών γραφικών"
+];
+const defOrder = [
+  {
+    "term": "Προγραμματιστής χειρός",
+    "def": "Φορητή συσκευή με οθόνη και πλήκτρα για εισαγωγή, έλεγχο ή ανίχνευση βλαβών."
+  },
+  {
+    "term": "LADDER",
+    "def": "Γραφική γλώσσα που μοιάζει με ηλεκτρολογικό σχέδιο αυτοματισμού."
+  },
+  {
+    "term": "PC με ειδικό λογισμικό",
+    "def": "Μετατρέπει τον υπολογιστή σε προγραμματιστή και βοηθά στην αποθήκευση, εκτύπωση και γραφική ανάπτυξη προγραμμάτων."
+  },
+  {
+    "term": "Λίστα εντολών / STL",
+    "def": "Γλώσσα που γράφεται ως σειρά λογικών εντολών, όπως AND, OR και NOT."
+  },
+  {
+    "term": "Φωτεινή πένα",
+    "def": "Ειδική συσκευή με οθόνη, όπου σχεδιάζουμε με ειδική πένα, κυρίως σε γραφικές γλώσσες."
+  },
+  {
+    "term": "Γλώσσα λογικών γραφικών",
+    "def": "Γραφική γλώσσα που χρησιμοποιεί λογικό κύκλωμα ή λογικό διάγραμμα."
+  }
+];
+const scenarioQuestions = [
+  {
+    "q": "Ένας ηλεκτρολόγος έχει ήδη σχεδιάσει ένα κύκλωμα κλασικού αυτοματισμού με επαφές και θέλει να το περάσει όσο πιο άμεσα γίνεται σε PLC. Ποια γλώσσα τον βοηθά περισσότερο στην πρώτη προσέγγιση;",
+    "options": [
+      "Η λίστα εντολών / STL, επειδή γράφεται ως σειρά λογικών εντολών.",
+      "Η γλώσσα λογικών γραφικών, επειδή χρησιμοποιεί λογικά διαγράμματα.",
+      "Η LADDER, επειδή μοιάζει με ηλεκτρολογικό σχέδιο επαφών και πηνίων.",
+      "Ο προγραμματισμός μέσω PC, επειδή είναι συσκευή/μέσο εισαγωγής και όχι γλώσσα."
+    ],
+    "correct": 2,
+    "fb": "Η LADDER δημιουργήθηκε για να διευκολύνει τη μετάβαση από τον κλασικό αυτοματισμό στα PLC."
+  },
+  {
+    "q": "Σε ένα εργαστήριο θέλουμε να κρατάμε αρχείο με όλα τα προγράμματα PLC και να τα εκτυπώνουμε για τους μαθητές. Ποια επιλογή ταιριάζει καλύτερα;",
+    "options": [
+      "Προγραμματιστής χειρός, επειδή είναι φορητός για επιτόπιους ελέγχους.",
+      "Φωτεινή πένα, επειδή επιτρέπει γραφική εισαγωγή σε ειδική συσκευή.",
+      "PC με ειδικό λογισμικό προγραμματισμού.",
+      "Πίνακας κλασικού αυτοματισμού, επειδή δεν απαιτεί αρχεία προγραμμάτων."
+    ],
+    "correct": 2,
+    "fb": "Ο υπολογιστής επιτρέπει αποθήκευση, αρχειοθέτηση και εκτύπωση των προγραμμάτων."
+  },
+  {
+    "q": "Ένας τεχνικός πηγαίνει σε εγκατάσταση PLC για να ελέγξει επιτόπου τη λειτουργία του προγράμματος και να εντοπίσει πιθανή βλάβη. Ποια συσκευή είναι ιδιαίτερα πρακτική;",
+    "options": [
+      "PC με λογισμικό, όταν υπάρχει διαθέσιμος υπολογιστής και σύνδεση με το PLC.",
+      "Ο προγραμματιστής χειρός.",
+      "Η φωτεινή πένα, όταν ζητείται κυρίως σχεδίαση γραφικού προγράμματος.",
+      "Το σχέδιο καλωδίωσης, γιατί βοηθά στον έλεγχο συνδέσεων αλλά δεν εισάγει μόνο του πρόγραμμα."
+    ],
+    "correct": 1,
+    "fb": "Ο προγραμματιστής χειρός είναι φορητός και μπορεί να βοηθήσει στον έλεγχο λειτουργίας και στην ανίχνευση βλαβών."
+  },
+  {
+    "q": "Μια ομάδα μαθητών δεν θέλει να κατασκευάσει την πολύπλοκη καλωδίωση ενός κλασικού πίνακα, αλλά να μετατρέψει τη λογική λειτουργίας σε πρόγραμμα. Ποια ιδέα περιγράφει αυτό;",
+    "options": [
+      "Τη μετάβαση από καλωδιωμένη λογική σε προγραμματιζόμενη λογική με PLC.",
+      "Τη χρήση μόνο κυκλώματος ισχύος, χωρίς κύκλωμα ελέγχου.",
+      "Την αντικατάσταση του προγράμματος από περισσότερους βοηθητικούς ηλεκτρονόμους.",
+      "Τη σχεδίαση μόνο του πίνακα, χωρίς περιγραφή της λειτουργίας του αυτοματισμού."
+    ],
+    "correct": 0,
+    "fb": "Στο PLC η λειτουργία μεταφέρεται στο πρόγραμμα, αντί να υλοποιείται με πολύπλοκες καλωδιώσεις."
+  }
+];
+
+let selectedPill = null;
+
+function renderQuestions(containerId, questions, prefix){
+  const root = document.getElementById(containerId);
+  root.innerHTML = "";
+  questions.forEach((item, idx) => {
+    const q = document.createElement("div");
+    q.className = "question";
+    q.id = `${prefix}_${idx}`;
+    q.innerHTML = `
+      <div class="q-head"><div class="q-no">${idx+1}</div><div class="q-text">${item.q}</div></div>
+      <div class="answers">
+        ${item.options.map((op, oi) => `
+          <label class="option"><input type="radio" name="${prefix}_${idx}" value="${oi}"> <span>${op}</span></label>
+        `).join("")}
+      </div>
+      <div class="feedback" id="fb_${prefix}_${idx}"></div>
+    `;
+    root.appendChild(q);
+  });
+}
+
+function renderTF(){
+  const root = document.getElementById("tfQuestions");
+  root.innerHTML = "";
+  tfQuestions.forEach((item, idx) => {
+    const q = document.createElement("div");
+    q.className = "question";
+    q.id = `tf_${idx}`;
+    q.innerHTML = `
+      <div class="q-head"><div class="q-no">${idx+1}</div><div class="q-text">${item.q}</div></div>
+      <div class="answers">
+        <label class="option"><input type="radio" name="tf_${idx}" value="true"> <span>Σωστό</span></label>
+        <label class="option"><input type="radio" name="tf_${idx}" value="false"> <span>Λάθος</span></label>
+      </div>
+      <div class="feedback" id="fb_tf_${idx}"></div>
+    `;
+    root.appendChild(q);
+  });
+}
+
+function renderMatching(){
+  const pool = document.getElementById("pool");
+  pool.querySelectorAll(".pill").forEach(p => p.remove());
+  const rowRoot = document.getElementById("matchRows");
+  rowRoot.innerHTML = "";
+
+  termOrder.forEach(term => {
+    const pill = document.createElement("div");
+    pill.className = "pill";
+    pill.draggable = true;
+    pill.textContent = term;
+    pill.dataset.term = term;
+    pill.addEventListener("dragstart", dragStart);
+    pill.addEventListener("click", pillClick);
+    pool.appendChild(pill);
+  });
+
+  defOrder.forEach((item, idx) => {
+    const row = document.createElement("div");
+    row.className = "drop-row";
+    row.innerHTML = `
+      <div class="definition">${idx+1}. ${item.def}</div>
+      <div class="dropzone" data-answer="${item.term}" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="dropToZone(event)" onclick="zoneClick(event)">Άφησε εδώ</div>
+    `;
+    rowRoot.appendChild(row);
+  });
+}
+
+function dragStart(ev){
+  ev.dataTransfer.setData("text/plain", ev.target.dataset.term);
+}
+function allowDrop(ev){
+  ev.preventDefault();
+  const z = ev.target.closest(".dropzone");
+  if(z) z.classList.add("over");
+}
+function dragLeave(ev){
+  const z = ev.target.closest(".dropzone");
+  if(z) z.classList.remove("over");
+}
+function dropToZone(ev){
+  ev.preventDefault();
+  const zone = ev.target.closest(".dropzone");
+  zone.classList.remove("over");
+  const term = ev.dataTransfer.getData("text/plain");
+  placeTermInZone(term, zone);
+}
+function dropToPool(ev){
+  ev.preventDefault();
+  const term = ev.dataTransfer.getData("text/plain");
+  const pill = document.querySelector(`.pill[data-term="${CSS.escape(term)}"]`);
+  if(pill) document.getElementById("pool").appendChild(pill);
+}
+function pillClick(ev){
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("selected"));
+  selectedPill = ev.currentTarget.dataset.term;
+  ev.currentTarget.classList.add("selected");
+}
+function zoneClick(ev){
+  if(!selectedPill) return;
+  placeTermInZone(selectedPill, ev.currentTarget);
+  selectedPill = null;
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("selected"));
+}
+function placeTermInZone(term, zone){
+  const pill = document.querySelector(`.pill[data-term="${CSS.escape(term)}"]`);
+  if(!pill || !zone) return;
+  const existing = zone.querySelector(".pill");
+  if(existing) document.getElementById("pool").appendChild(existing);
+  zone.innerHTML = "";
+  zone.appendChild(pill);
+  zone.classList.remove("correct","wrong");
+}
+
+function gradeRadioQuestions(questions, prefix){
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const qEl = document.getElementById(`${prefix}_${idx}`);
+    const fb = document.getElementById(`fb_${prefix}_${idx}`);
+    const selected = document.querySelector(`input[name="${prefix}_${idx}"]:checked`);
+    qEl.classList.remove("correct","wrong");
+    fb.className = "feedback";
+    if(selected && Number(selected.value) === item.correct){
+      score++;
+      qEl.classList.add("correct");
+      fb.classList.add("ok");
+      fb.textContent = "Σωστό. " + item.fb;
+    } else {
+      qEl.classList.add("wrong");
+      fb.classList.add("bad");
+      const right = item.options[item.correct];
+      fb.textContent = `Λάθος. Σωστή απάντηση: «${right}». ${item.fb}`;
+    }
+  });
+  return score;
+}
+
+function gradeTF(){
+  let score = 0;
+  tfQuestions.forEach((item, idx) => {
+    const qEl = document.getElementById(`tf_${idx}`);
+    const fb = document.getElementById(`fb_tf_${idx}`);
+    const selected = document.querySelector(`input[name="tf_${idx}"]:checked`);
+    qEl.classList.remove("correct","wrong");
+    fb.className = "feedback";
+    const val = selected ? selected.value === "true" : null;
+    if(val === item.correct){
+      score++;
+      qEl.classList.add("correct");
+      fb.classList.add("ok");
+      fb.textContent = "Σωστό. " + item.fb;
+    } else {
+      qEl.classList.add("wrong");
+      fb.classList.add("bad");
+      fb.textContent = `Λάθος. Σωστή απάντηση: «${item.correct ? "Σωστό" : "Λάθος"}». ${item.fb}`;
+    }
+  });
+  return score;
+}
+
+function gradeMatching(){
+  let score = 0;
+  document.querySelectorAll(".dropzone").forEach(zone => {
+    zone.classList.remove("correct","wrong");
+    const pill = zone.querySelector(".pill");
+    const ok = pill && pill.dataset.term === zone.dataset.answer;
+    if(ok){ score++; zone.classList.add("correct"); }
+    else { zone.classList.add("wrong"); }
+  });
+  return score;
+}
+
+function gradeQuiz(){
+  const mcScore = gradeRadioQuestions(mcQuestions,"mc");
+  const tfScore = gradeTF();
+  const matchScore = gradeMatching();
+  const scScore = gradeRadioQuestions(scenarioQuestions,"sc");
+  const total = mcScore + tfScore + matchScore + scScore;
+  const max = mcQuestions.length + tfQuestions.length + matchItems.length + scenarioQuestions.length;
+  const pct = Math.round((total/max)*100);
+  const box = document.getElementById("resultBox");
+  document.getElementById("scoreLine").textContent = `Βαθμολογία: ${total}/${max} (${pct}%)`;
+  document.getElementById("scoreDetails").textContent = `Πολλαπλής: ${mcScore}/${mcQuestions.length} · Σ/Λ: ${tfScore}/${tfQuestions.length} · Αντιστοίχιση: ${matchScore}/${matchItems.length} · Σενάρια: ${scScore}/${scenarioQuestions.length}`;
+  box.classList.add("show");
+  box.scrollIntoView({behavior:"smooth", block:"end"});
+}
+
+function resetMatching(){
+  renderMatching();
+}
+
+function resetQuiz(){
+  document.querySelectorAll("input[type='radio']").forEach(i => i.checked = false);
+  document.querySelectorAll(".question").forEach(q => q.classList.remove("correct","wrong"));
+  document.querySelectorAll(".feedback").forEach(f => { f.className = "feedback"; f.textContent = ""; });
+  document.getElementById("resultBox").classList.remove("show");
+  renderMatching();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+renderQuestions("mcQuestions", mcQuestions, "mc");
+renderTF();
+renderMatching();
+renderQuestions("scenarioQuestions", scenarioQuestions, "sc");
+</script>
+</body>
+</html>
