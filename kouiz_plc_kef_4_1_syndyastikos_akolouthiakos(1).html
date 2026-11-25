@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Κουίζ Κεφ. 4.1: Συνδυαστικός ή Ακολουθιακός Αυτοματισμός</title>
+  <style>
+    :root{
+      --bg:#eef7f8;
+      --card:#ffffff;
+      --ink:#1d2b32;
+      --muted:#61717a;
+      --primary:#0f7890;
+      --primary-dark:#0a5f72;
+      --accent:#f28c28;
+      --ok:#1f8a4c;
+      --bad:#c94242;
+      --line:#d7e8ec;
+      --soft:#f6fbfc;
+      --shadow:0 16px 40px rgba(17,77,94,.13);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+      background:linear-gradient(135deg,#e9f7f8 0%,#f9fcfd 55%,#fff3e7 100%);
+      color:var(--ink);
+      line-height:1.55;
+    }
+    .wrap{max-width:1120px;margin:0 auto;padding:28px 16px 52px}
+    header{
+      background:linear-gradient(135deg,var(--primary),#13a1ba);
+      color:white;
+      border-radius:24px;
+      padding:30px 26px;
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    header:after{
+      content:"4.1";
+      position:absolute;
+      right:24px;
+      bottom:-28px;
+      font-size:132px;
+      font-weight:950;
+      opacity:.10;
+      letter-spacing:4px;
+    }
+    h1{margin:0 0 8px;font-size:clamp(1.45rem,3vw,2.35rem);line-height:1.13;max-width:850px}
+    .name{font-size:.78em;font-weight:500;opacity:.92;white-space:nowrap}
+    .subtitle{margin:0;color:#e8fbff;font-size:1.05rem;max-width:820px}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .tag{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:7px 11px;border-radius:999px;font-weight:700;font-size:.9rem}
+    .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 0}
+    button{
+      border:0;
+      background:var(--primary);
+      color:white;
+      padding:12px 17px;
+      border-radius:12px;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:0 8px 18px rgba(15,120,144,.2);
+      transition:.16s transform,.16s background,.16s opacity;
+      font-size:.98rem;
+    }
+    button:hover{background:var(--primary-dark);transform:translateY(-1px)}
+    button.secondary{background:#ffffff;color:var(--primary);border:1px solid var(--line);box-shadow:none}
+    button.secondary:hover{background:#f5fbfc}
+    .grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:var(--shadow);
+    }
+    .section-title{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:1.35rem;color:var(--primary-dark)}
+    .section-title .num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e3f5f8;color:var(--primary-dark);font-weight:950}
+    .intro{background:#fffdf9;border-left:5px solid var(--accent)}
+    .rulebox{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+    .rule{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}
+    .rule h3{margin:0 0 8px;color:var(--primary-dark);font-size:1.05rem}
+    .rule p{margin:0;color:#33444c}
+    .hint{margin-top:12px;padding:12px 14px;background:#e9f7fb;border:1px solid #c6e7ef;border-radius:14px;color:#284750;font-weight:650}
+    .question{
+      padding:16px;
+      border:1px solid var(--line);
+      background:var(--soft);
+      border-radius:16px;
+      margin:14px 0;
+    }
+    .q-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:11px}
+    .q-no{min-width:34px;height:34px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--primary);font-weight:950}
+    .q-text{font-weight:780;font-size:1.03rem;padding-top:4px}
+    .answers{display:grid;gap:9px;margin-left:44px}
+    label.option{
+      display:flex;gap:10px;align-items:flex-start;background:white;border:1px solid #dfecef;border-radius:13px;padding:11px 12px;cursor:pointer;
+      transition:.12s border,.12s background,.12s transform;
+    }
+    label.option:hover{border-color:#9bd0da;transform:translateX(2px)}
+    label.option input{margin-top:4px;accent-color:var(--primary)}
+    .feedback{display:none;margin:12px 0 0 44px;padding:10px 12px;border-radius:12px;font-weight:700}
+    .feedback.ok{display:block;background:#e8f7ee;color:#176239;border:1px solid #bfe6cc}
+    .feedback.bad{display:block;background:#fff0f0;color:#9d2e2e;border:1px solid #f0c0c0}
+    .question.correct{border-color:#98dbb4;background:#f3fbf6}
+    .question.wrong{border-color:#efb2b2;background:#fff8f8}
+    .scenario-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .scenario{
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:var(--soft);
+      padding:15px;
+    }
+    .scenario .q-text{font-weight:750;margin-bottom:10px}
+    .choice-row{display:flex;gap:9px;flex-wrap:wrap}
+    .choice-btn{
+      background:white;
+      color:#25424b;
+      border:1px solid #d9e8ec;
+      box-shadow:none;
+      padding:9px 11px;
+      border-radius:999px;
+      font-size:.93rem;
+    }
+    .choice-btn:hover{background:#f4fbfd;transform:none}
+    .choice-btn.selected{background:#e3f5f8;border-color:#8fcbd7;color:var(--primary-dark)}
+    .choice-btn.correct{background:#e8f7ee;border-color:#8ad0a7;color:#176239}
+    .choice-btn.wrong{background:#fff0f0;border-color:#e7a7a7;color:#9d2e2e}
+    .sort-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .sort-card{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:16px;
+      padding:14px;
+      min-height:150px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .sort-card p{margin:0 0 12px;font-weight:720}
+    .sort-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .sort-card.correct{border-color:#98dbb4;background:#f3fbf6}
+    .sort-card.wrong{border-color:#efb2b2;background:#fff8f8}
+    .result{
+      display:none;
+      margin-top:20px;
+      border-radius:20px;
+      padding:20px;
+      border:1px solid var(--line);
+      background:white;
+      box-shadow:var(--shadow);
+    }
+    .result.show{display:block}
+    .score-big{font-size:2.2rem;font-weight:950;color:var(--primary-dark);margin:0}
+    .score-msg{margin:6px 0 0;font-weight:750;color:#34515b}
+    .progress{height:13px;background:#e7f2f5;border-radius:999px;overflow:hidden;margin-top:14px}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .35s ease}
+    .small{color:var(--muted);font-size:.93rem}
+    footer{margin-top:26px;text-align:center;color:var(--muted);font-size:.92rem}
+    @media (max-width:760px){
+      .rulebox,.scenario-grid,.sort-grid{grid-template-columns:1fr}
+      .answers{margin-left:0}
+      .feedback{margin-left:0}
+      header:after{font-size:90px}
+    }
+    @media print{
+      body{background:white}
+      header,.card,.result{box-shadow:none}
+      button{display:none}
+      .wrap{max-width:none;padding:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Κουίζ Κεφ. 4.1: Συνδυαστικός ή Ακολουθιακός Αυτοματισμός <span class="name">(Ε. Κοκκώδης)</span></h1>
+      <p class="subtitle">Εστίαση σε παραδείγματα, ώστε ο μαθητής να ξεχωρίζει πότε οι έξοδοι εξαρτώνται μόνο από τις εισόδους και πότε υπάρχει χρόνος, μνήμη ή προηγούμενη κατάσταση.</p>
+      <div class="meta">
+        <span class="tag">Γ΄ ΕΠΑ.Λ.</span>
+        <span class="tag">PLC</span>
+        <span class="tag">Κεφάλαιο 4.1</span>
+        <span class="tag">Συνδυαστικοί / Ακολουθιακοί</span>
+      </div>
+      <div class="toolbar">
+        <button onclick="gradeQuiz()">Έλεγχος απαντήσεων</button>
+        <button class="secondary" onclick="resetQuiz()">Επαναφορά</button>
+        <button class="secondary" onclick="window.print()">Εκτύπωση</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card intro">
+        <h2 class="section-title"><span class="num">!</span>Σύντομη υπενθύμιση</h2>
+        <div class="rulebox">
+          <div class="rule">
+            <h3>Συνδυαστικός αυτοματισμός</h3>
+            <p>Οι έξοδοι εξαρτώνται μόνο από τις τωρινές καταστάσεις των εισόδων, δηλαδή από αισθητήρες, διακόπτες, μπουτόν κ.λπ.</p>
+          </div>
+          <div class="rule">
+            <h3>Ακολουθιακός αυτοματισμός</h3>
+            <p>Οι έξοδοι εξαρτώνται από τις εισόδους αλλά και από χρόνο, προηγούμενες καταστάσεις, μνήμη ή σειρά βημάτων.</p>
+          </div>
+        </div>
+        <div class="hint">Κλειδί σκέψης: Αν με τις ίδιες εισόδους η έξοδος μπορεί να είναι άλλοτε ON και άλλοτε OFF, επειδή «θυμάται» κάτι που έγινε πριν, τότε έχουμε ακολουθιακό αυτοματισμό.</div>
+      </section>
+
+      <section class="card" id="mcq-section">
+        <h2 class="section-title"><span class="num">Α</span>Πολλαπλής επιλογής</h2>
+        <div id="mcq-container"></div>
+      </section>
+
+      <section class="card" id="tf-section">
+        <h2 class="section-title"><span class="num">Β</span>Σωστό / Λάθος</h2>
+        <div id="tf-container"></div>
+      </section>
+
+      <section class="card" id="scenario-section">
+        <h2 class="section-title"><span class="num">Γ</span>Γρήγορη αναγνώριση παραδειγμάτων</h2>
+        <p class="small">Διάβασε προσεκτικά κάθε περίπτωση. Μην κοιτάς μόνο το είδος του φορτίου, αλλά από τι εξαρτάται η έξοδος.</p>
+        <div class="scenario-grid" id="scenario-container"></div>
+      </section>
+
+      <section class="card" id="sort-section">
+        <h2 class="section-title"><span class="num">Δ</span>Κάρτες ταξινόμησης</h2>
+        <p class="small">Επίλεξε κατηγορία για κάθε κάρτα. Οι παραπλανητικές λέξεις είναι σκόπιμες: αναζήτησε χρόνο, μνήμη ή προηγούμενη κατάσταση.</p>
+        <div class="sort-grid" id="sort-container"></div>
+      </section>
+    </div>
+
+    <div class="result" id="result">
+      <p class="score-big" id="scoreText">0 / 0</p>
+      <p class="score-msg" id="scoreMsg"></p>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+    </div>
+
+    <footer>
+      Διαδραστικό κουίζ HTML για αναγνώριση συνδυαστικού και ακολουθιακού αυτοματισμού.
+    </footer>
+  </div>
+
+  <script>
+    const mcq = [
+      {
+        q:"Μια λυχνία ανάβει όταν είναι κλειστός ο διακόπτης S1 και ταυτόχρονα πατημένο το μπουτόν S2. Δεν υπάρχει χρονικό, μνήμη ή αυτοσυγκράτηση. Τι αυτοματισμός είναι;",
+        choices:[
+          "Ακολουθιακός, επειδή υπάρχουν δύο είσοδοι που πρέπει να συνδυαστούν.",
+          "Συνδυαστικός, επειδή η έξοδος εξαρτάται μόνο από τις τωρινές καταστάσεις των εισόδων.",
+          "Ακολουθιακός, επειδή η έξοδος είναι λυχνία και όχι ηλεκτρονόμος.",
+          "Δεν μπορεί να χαρακτηριστεί χωρίς να ξέρουμε την τάση τροφοδοσίας."
+        ],
+        correct:1,
+        fb:"Συνδυαστικός: η λυχνία ακολουθεί μόνο την τρέχουσα κατάσταση των S1 και S2."
+      },
+      {
+        q:"Στο παράδειγμα δεξαμενής του κεφ. 4.1, η αντλία, ο αναδευτήρας και η βαλβίδα εξαγωγής εξαρτώνται μόνο από πλωτήρα και θερμοστάτη. Πώς χαρακτηρίζεται ο αυτοματισμός;",
+        choices:[
+          "Συνδυαστικός, γιατί οι έξοδοι καθορίζονται μόνο από τις εισόδους.",
+          "Ακολουθιακός, γιατί υπάρχουν περισσότερες από μία έξοδοι.",
+          "Ακολουθιακός, γιατί υπάρχει θερμοστάτης.",
+          "Συνδυαστικός μόνο αν δεν χρησιμοποιηθεί PLC."
+        ],
+        correct:0,
+        fb:"Το πλήθος των εξόδων δεν τον κάνει ακολουθιακό. Μετράει το αν υπάρχει χρόνος ή προηγούμενη κατάσταση."
+      },
+      {
+        q:"Ένας κινητήρας ξεκινά με START και συνεχίζει να λειτουργεί αφού αφήσουμε το START, μέχρι να πατηθεί STOP. Ποια είναι η σωστή κρίση;",
+        choices:[
+          "Συνδυαστικός, γιατί οι είσοδοι START και STOP αρκούν για την περιγραφή.",
+          "Συνδυαστικός, επειδή δεν αναφέρεται χρονικό.",
+          "Ακολουθιακός, γιατί η έξοδος εξαρτάται από προηγούμενη κατάσταση / μνήμη λειτουργίας.",
+          "Ούτε συνδυαστικός ούτε ακολουθιακός, γιατί αφορά κινητήρα."
+        ],
+        correct:2,
+        fb:"Η αυτοσυγκράτηση είναι μορφή μνήμης: η έξοδος “θυμάται” ότι είχε δοθεί εντολή START."
+      },
+      {
+        q:"Ο αναδευτήρας μιας δεξαμενής λειτουργεί για σταθερό χρόνο Τ, ανεξάρτητα από την τρέχουσα κατάσταση του θερμοστάτη. Τι αλλάζει στον χαρακτηρισμό;",
+        choices:[
+          "Παραμένει συνδυαστικός, επειδή ο αναδευτήρας είναι το ίδιο φορτίο.",
+          "Γίνεται ακολουθιακός, επειδή η έξοδος εξαρτάται πλέον και από τον χρόνο.",
+          "Γίνεται συνδυαστικός μόνο όταν ο χρόνος Τ είναι μικρός.",
+          "Δεν επηρεάζεται ο χαρακτηρισμός, γιατί ο χρόνος δεν είναι είσοδος."
+        ],
+        correct:1,
+        fb:"Η χρήση σταθερού χρόνου Τ είναι χαρακτηριστικό ακολουθιακού αυτοματισμού."
+      },
+      {
+        q:"Ποιο στοιχείο είναι η πιο ασφαλής ένδειξη ότι ένας αυτοματισμός δεν είναι απλός συνδυαστικός;",
+        choices:[
+          "Η ύπαρξη πολλών αισθητήρων στην είσοδο.",
+          "Η ύπαρξη ηλεκτρομαγνητικής βαλβίδας στην έξοδο.",
+          "Η απαίτηση η έξοδος να εξαρτάται από χρόνο ή από προηγούμενη κατάσταση.",
+          "Η χρήση συμβόλων I και Q στο πρόγραμμα PLC."
+        ],
+        correct:2,
+        fb:"Χρόνος, μνήμη, απαριθμητές ή προηγούμενες καταστάσεις οδηγούν σε ακολουθιακή λογική."
+      },
+      {
+        q:"Γιατί το βιβλίο χωρίζει τον προγραμματισμό PLC σε συνδυαστικούς και ακολουθιακούς αυτοματισμούς;",
+        choices:[
+          "Επειδή οι συνδυαστικοί γίνονται μόνο σε LADDER και οι ακολουθιακοί μόνο σε λίστα εντολών.",
+          "Επειδή στους ακολουθιακούς εμφανίζονται βασικές διαφορές λόγω χρονικών, απαριθμητών και ειδικών συναρτήσεων.",
+          "Επειδή οι συνδυαστικοί χρειάζονται πάντα περισσότερες εξόδους.",
+          "Επειδή οι ακολουθιακοί δεν μπορούν να προγραμματιστούν σε PLC."
+        ],
+        correct:1,
+        fb:"Η βασική δυσκολία στους ακολουθιακούς είναι ότι μπαίνουν χρόνος, μέτρηση, μνήμη και σειρά ενεργειών."
+      },
+      {
+        q:"Μια βαλβίδα ανοίγει μόνο όταν ο αισθητήρας στάθμης δείχνει «γεμάτο» και ο θερμοστάτης δείχνει «θερμοκρασία ΟΚ». Κλείνει αμέσως αν χαθεί μία από τις δύο συνθήκες. Τι είναι;",
+        choices:[
+          "Ακολουθιακός, επειδή η στάθμη προηγείται χρονικά της θερμοκρασίας.",
+          "Συνδυαστικός, επειδή η βαλβίδα εξαρτάται μόνο από τις τρέχουσες εισόδους.",
+          "Ακολουθιακός, επειδή υπάρχει ηλεκτρομαγνητική βαλβίδα.",
+          "Ακολουθιακός μόνο αν οι αισθητήρες είναι συνδεδεμένοι σε PLC."
+        ],
+        correct:1,
+        fb:"Αν χαθεί άμεσα μια είσοδος και αλλάξει άμεσα η έξοδος, χωρίς μνήμη ή χρόνο, η λογική είναι συνδυαστική."
+      },
+      {
+        q:"Μια αντλία ξεκινά όταν η στάθμη πέσει στο κάτω αισθητήριο και σταματά όταν φτάσει στο πάνω αισθητήριο. Στο ενδιάμεσο διάστημα μπορεί να λειτουργεί ή να μη λειτουργεί, ανάλογα με το τι συνέβη πριν. Πώς χαρακτηρίζεται;",
+        choices:[
+          "Συνδυαστικός, επειδή έχει μόνο αισθητήρια στάθμης.",
+          "Συνδυαστικός, επειδή δεν αναφέρεται συγκεκριμένος χρόνος Τ.",
+          "Ακολουθιακός, επειδή στο ενδιάμεσο χρειάζεται προηγούμενη κατάσταση / μνήμη.",
+          "Δεν είναι αυτοματισμός, είναι απλός έλεγχος στάθμης."
+        ],
+        correct:2,
+        fb:"Στο ενδιάμεσο η έξοδος δεν προκύπτει μόνο από τις τωρινές εισόδους· εξαρτάται από το αν η αντλία είχε ήδη ξεκινήσει."
+      }
+    ];
+
+    const tf = [
+      {q:"Σε συνδυαστικό αυτοματισμό οι έξοδοι εξαρτώνται μόνο από τις εισόδους.", correct:true, fb:"Ακριβώς. Αυτός είναι ο βασικός ορισμός."},
+      {q:"Ένας αυτοματισμός γίνεται ακολουθιακός απλώς επειδή έχει κινητήρα στην έξοδο.", correct:false, fb:"Το είδος του φορτίου δεν αρκεί. Μετράει αν υπάρχει χρόνος, μνήμη ή προηγούμενη κατάσταση."},
+      {q:"Αν η έξοδος εξαρτάται από προηγούμενη κατάσταση εξόδου, τότε μιλάμε για ακολουθιακό αυτοματισμό.", correct:true, fb:"Σωστά. Η προηγούμενη κατάσταση είναι μορφή μνήμης."},
+      {q:"Η χρήση χρονικού Τ σε μια λειτουργία είναι ένδειξη ακολουθιακού αυτοματισμού.", correct:true, fb:"Σωστά. Ο χρόνος είναι βασικό χαρακτηριστικό ακολουθιακής λειτουργίας."},
+      {q:"Για να αναπτυχθεί πρόγραμμα PLC είναι πάντα απολύτως απαραίτητο να υπάρχει πρώτα ηλεκτρολογικό σχέδιο αυτοματισμού.", correct:false, fb:"Το κεφ. 4.1 αναφέρει ότι έμπειρος τεχνικός μπορεί να αναπτύξει πρόγραμμα και απευθείας από τα δεδομένα του αυτοματισμού."},
+      {q:"Οι γλώσσες προγραμματισμού PLC είναι πλήρως τυποποιημένες και ίδιες σε όλες τις εταιρείες και σε όλα τα μοντέλα.", correct:false, fb:"Το βιβλίο τονίζει ότι διαφέρουν από εταιρεία σε εταιρεία και ακόμη και μεταξύ μοντέλων."}
+    ];
+
+    const scenarios = [
+      {q:"Ένας ανεμιστήρας λειτουργεί μόνο όσο ο θερμοστάτης δίνει εντολή. Μόλις ανοίξει η επαφή του θερμοστάτη, σταματά αμέσως.", correct:"comb", fb:"Μόνο τρέχουσα είσοδος → συνδυαστικός."},
+      {q:"Ο ίδιος ανεμιστήρας συνεχίζει να λειτουργεί για 3 λεπτά αφού σταματήσει να δίνει εντολή ο θερμοστάτης.", correct:"seq", fb:"Υπάρχει χρόνος καθυστέρησης → ακολουθιακός."},
+      {q:"Ένα κουδούνι χτυπά μόνο όσο πατιέται το μπουτόν στην πόρτα.", correct:"comb", fb:"Η έξοδος ακολουθεί άμεσα την είσοδο."},
+      {q:"Μια λυχνία αλλάζει κατάσταση σε κάθε πάτημα του ίδιου μπουτόν: από σβηστή γίνεται αναμμένη και από αναμμένη γίνεται σβηστή.", correct:"seq", fb:"Χρειάζεται να θυμάται την προηγούμενη κατάσταση της λυχνίας."},
+      {q:"Μια ηλεκτροβάνα ανοίγει όταν είναι ενεργός ο αισθητήρας στάθμης και ταυτόχρονα είναι κλειστή η πόρτα ασφαλείας.", correct:"comb", fb:"Συνδυασμός τωρινών εισόδων, χωρίς μνήμη ή χρόνο."},
+      {q:"Σε μια γραμμή παραγωγής πρώτα γεμίζει το δοχείο, μετά αναδεύεται για 20 s και μετά ανοίγει η βαλβίδα εξαγωγής.", correct:"seq", fb:"Υπάρχει σειρά βημάτων και χρόνος."},
+      {q:"Μια σειρήνα ενεργοποιείται όταν η πόρτα είναι ανοικτή και ο διακόπτης ασφαλείας είναι στη θέση ON.", correct:"comb", fb:"Η έξοδος καθορίζεται από την τρέχουσα κατάσταση δύο εισόδων."},
+      {q:"Ένας μεταφορικός ιμάντας ξεκινά με START και σταματά μόνο όταν το τεμάχιο φτάσει σε τερματικό διακόπτη.", correct:"seq", fb:"Μετά το START η λειτουργία συνεχίζεται, άρα υπάρχει μνήμη/στάδιο λειτουργίας."}
+    ];
+
+    const sortCards = [
+      {q:"Έξοδος Q0.0 = ON μόνο όταν I0.0 = ON και I0.1 = ON.", correct:"comb", fb:"Καθαρή λογική AND εισόδων."},
+      {q:"Έξοδος Q0.1 μένει ON μέχρι να εμφανιστεί σήμα reset.", correct:"seq", fb:"Το “μένει ON” δείχνει μνήμη."},
+      {q:"Ο κινητήρας λειτουργεί μόνο όσο είναι κλειστός ο διακόπτης S1 και ο αισθητήρας στάθμης δίνει εντολή. Αν ανοίξει ένα από τα δύο, σταματά αμέσως.", correct:"comb", fb:"Μόνο τρέχουσες συνθήκες· δεν υπάρχει μνήμη, χρόνος ή προηγούμενη κατάσταση."},
+      {q:"Μετά την ενεργοποίηση του αισθητήρα, η βαλβίδα ανοίγει έπειτα από 5 s.", correct:"seq", fb:"Υπάρχει χρονική καθυστέρηση."},
+      {q:"Η αντλία λειτουργεί όταν ο πλωτήρας δείχνει χαμηλή στάθμη και σταματά αμέσως όταν ο πλωτήρας επανέλθει.", correct:"comb", fb:"Η έξοδος ακολουθεί τον πλωτήρα χωρίς μνήμη."},
+      {q:"Ο κύκλος μηχανής έχει βήματα: σύσφιξη, διάτρηση, επιστροφή, αποσύσφιξη.", correct:"seq", fb:"Σειρά βημάτων → ακολουθιακή λειτουργία."},
+      {q:"Η λυχνία σφάλματος ανάβει όταν ενεργοποιηθούν ταυτόχρονα θερμικό και γενικός διακόπτης.", correct:"comb", fb:"Συνδυασμός εισόδων."},
+      {q:"Ο απαριθμητής μετρά 10 τεμάχια και μετά ενεργοποιεί την έξοδο απόρριψης.", correct:"seq", fb:"Μετρά γεγονότα, άρα εξαρτάται από προηγούμενες ενεργοποιήσεις."}
+    ];
+
+    function renderMcq(){
+      const box = document.getElementById('mcq-container');
+      box.innerHTML = mcq.map((item,i)=>`
+        <div class="question" data-type="mcq" data-index="${i}">
+          <div class="q-head"><div class="q-no">${i+1}</div><div class="q-text">${item.q}</div></div>
+          <div class="answers">
+            ${item.choices.map((choice,j)=>`
+              <label class="option"><input type="radio" name="mcq_${i}" value="${j}"> <span>${choice}</span></label>
+            `).join('')}
+          </div>
+          <div class="feedback"></div>
+        </div>`).join('');
+    }
+
+    function renderTF(){
+      const box = document.getElementById('tf-container');
+      box.innerHTML = tf.map((item,i)=>`
+        <div class="question" data-type="tf" data-index="${i}">
+          <div class="q-head"><div class="q-no">${i+1}</div><div class="q-text">${item.q}</div></div>
+          <div class="answers">
+            <label class="option"><input type="radio" name="tf_${i}" value="true"> <span>Σωστό</span></label>
+            <label class="option"><input type="radio" name="tf_${i}" value="false"> <span>Λάθος</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>`).join('');
+    }
+
+    function renderScenarios(){
+      const box = document.getElementById('scenario-container');
+      box.innerHTML = scenarios.map((item,i)=>`
+        <div class="scenario" data-type="scenario" data-index="${i}">
+          <div class="q-head"><div class="q-no">${i+1}</div><div class="q-text">${item.q}</div></div>
+          <div class="choice-row">
+            <button class="choice-btn" data-value="comb" onclick="selectScenario(${i}, 'comb')">Συνδυαστικός</button>
+            <button class="choice-btn" data-value="seq" onclick="selectScenario(${i}, 'seq')">Ακολουθιακός</button>
+          </div>
+          <div class="feedback"></div>
+        </div>`).join('');
+    }
+
+    function renderSort(){
+      const box = document.getElementById('sort-container');
+      box.innerHTML = sortCards.map((item,i)=>`
+        <div class="sort-card" data-type="sort" data-index="${i}" data-selected="">
+          <p><strong>${i+1}.</strong> ${item.q}</p>
+          <div class="sort-actions">
+            <button class="choice-btn" data-value="comb" onclick="selectSort(${i}, 'comb')">Συνδυαστικός</button>
+            <button class="choice-btn" data-value="seq" onclick="selectSort(${i}, 'seq')">Ακολουθιακός</button>
+          </div>
+          <div class="feedback" style="margin-left:0"></div>
+        </div>`).join('');
+    }
+
+    function selectScenario(i,value){
+      const card = document.querySelector(`.scenario[data-index="${i}"]`);
+      card.dataset.selected = value;
+      card.querySelectorAll('.choice-btn').forEach(btn=>btn.classList.toggle('selected', btn.dataset.value === value));
+    }
+
+    function selectSort(i,value){
+      const card = document.querySelector(`.sort-card[data-index="${i}"]`);
+      card.dataset.selected = value;
+      card.querySelectorAll('.choice-btn').forEach(btn=>btn.classList.toggle('selected', btn.dataset.value === value));
+    }
+
+    function setFeedback(el, ok, text){
+      el.classList.remove('correct','wrong');
+      el.classList.add(ok ? 'correct' : 'wrong');
+      const fb = el.querySelector('.feedback');
+      fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+      fb.textContent = (ok ? 'Σωστά. ' : 'Όχι ακριβώς. ') + text;
+    }
+
+    function gradeQuiz(){
+      let score = 0;
+      let total = mcq.length + tf.length + scenarios.length + sortCards.length;
+
+      document.querySelectorAll('[data-type="mcq"]').forEach(el=>{
+        const i = Number(el.dataset.index);
+        const chosen = el.querySelector(`input[name="mcq_${i}"]:checked`);
+        const ok = chosen && Number(chosen.value) === mcq[i].correct;
+        if(ok) score++;
+        setFeedback(el, ok, mcq[i].fb);
+      });
+
+      document.querySelectorAll('[data-type="tf"]').forEach(el=>{
+        const i = Number(el.dataset.index);
+        const chosen = el.querySelector(`input[name="tf_${i}"]:checked`);
+        const ok = chosen && (chosen.value === 'true') === tf[i].correct;
+        if(ok) score++;
+        setFeedback(el, ok, tf[i].fb);
+      });
+
+      document.querySelectorAll('[data-type="scenario"]').forEach(el=>{
+        const i = Number(el.dataset.index);
+        const selected = el.dataset.selected || '';
+        const ok = selected === scenarios[i].correct;
+        if(ok) score++;
+        el.querySelectorAll('.choice-btn').forEach(btn=>{
+          btn.classList.remove('correct','wrong');
+          if(btn.dataset.value === scenarios[i].correct) btn.classList.add('correct');
+          if(selected && btn.dataset.value === selected && !ok) btn.classList.add('wrong');
+        });
+        setFeedback(el, ok, scenarios[i].fb);
+      });
+
+      document.querySelectorAll('[data-type="sort"]').forEach(el=>{
+        const i = Number(el.dataset.index);
+        const selected = el.dataset.selected || '';
+        const ok = selected === sortCards[i].correct;
+        if(ok) score++;
+        el.querySelectorAll('.choice-btn').forEach(btn=>{
+          btn.classList.remove('correct','wrong');
+          if(btn.dataset.value === sortCards[i].correct) btn.classList.add('correct');
+          if(selected && btn.dataset.value === selected && !ok) btn.classList.add('wrong');
+        });
+        setFeedback(el, ok, sortCards[i].fb);
+      });
+
+      const pct = Math.round(score / total * 100);
+      const result = document.getElementById('result');
+      document.getElementById('scoreText').textContent = `${score} / ${total} (${pct}%)`;
+      document.getElementById('bar').style.width = pct + '%';
+      let msg = '';
+      if(pct >= 85) msg = 'Πολύ καλή διάκριση. Οι μαθητές έχουν πιάσει το βασικό κριτήριο: εισόδοι μόνο ή και μνήμη/χρόνος.';
+      else if(pct >= 65) msg = 'Καλή προσπάθεια. Θέλει λίγη ακόμη εξάσκηση στα παραδείγματα με μνήμη, START-STOP, χρονικά και ενδιάμεσες καταστάσεις.';
+      else msg = 'Χρειάζεται επανάληψη στον βασικό κανόνα: συνδυαστικός = μόνο τωρινές είσοδοι, ακολουθιακός = χρόνος ή προηγούμενη κατάσταση.';
+      document.getElementById('scoreMsg').textContent = msg;
+      result.classList.add('show');
+      result.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+
+    function resetQuiz(){
+      document.querySelectorAll('input[type="radio"]').forEach(i=>i.checked=false);
+      document.querySelectorAll('.question,.scenario,.sort-card').forEach(el=>{
+        el.classList.remove('correct','wrong');
+        el.dataset.selected = '';
+        const fb = el.querySelector('.feedback');
+        if(fb){ fb.className='feedback'; fb.textContent=''; }
+      });
+      document.querySelectorAll('.choice-btn').forEach(btn=>btn.classList.remove('selected','correct','wrong'));
+      document.getElementById('result').classList.remove('show');
+      document.getElementById('bar').style.width='0%';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    renderMcq();
+    renderTF();
+    renderScenarios();
+    renderSort();
+  </script>
+</body>
+</html>
